@@ -57,14 +57,14 @@ final class HeyGendaUITests: XCTestCase {
         // "Weekend in Lyon" is a note of the fixtures: neither opening it by name nor searching shows it.
         // The app opens normally on its tabs; no note editor (a web view) appears.
         let opened = launch(select: "Weekend in Lyon")
-        XCTAssertTrue(opened.tabBars.buttons["My Day"].waitForExistence(timeout: 5))
+        XCTAssertTrue(opened.tabBars.buttons["My Day"].waitForExistence(timeout: 5), "tabs")
         XCTAssertFalse(opened.tabBars.buttons["Notes"].exists)
         XCTAssertFalse(opened.webViews.firstMatch.waitForExistence(timeout: 2))
         opened.terminate()
-        // Search for the note's title: other fixtures may match "Lyon", the note never does.
-        let search = launch(select: "search", extra: ["HEYGENDA_QUERY": "Weekend in Lyon"])
-        XCTAssertTrue(search.navigationBars["Search"].waitForExistence(timeout: 5))
-        XCTAssertTrue(search.staticTexts["No matches for “Weekend in Lyon”"].waitForExistence(timeout: 5))
+        // Search for words only in the note's text (an event shares the note's title): nothing is found.
+        let search = launch(select: "search", extra: ["HEYGENDA_QUERY": "Bouchon dinner"])
+        XCTAssertTrue(search.navigationBars["Search"].waitForExistence(timeout: 5), "search sheet")
+        XCTAssertTrue(search.staticTexts["No matches for “Bouchon dinner”"].waitForExistence(timeout: 5), "no note hit")
     }
 
     func testSearchFindsTasks() {
