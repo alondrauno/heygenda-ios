@@ -2,7 +2,9 @@ import HeyGendaKit
 import HeyGendaUI
 import SwiftUI
 
-/// The four tabs of the Android app: My Day, Planned, Lists, Notes (SHELL-NAV-01).
+/// The tabs: My Day, Planned, Lists (SHELL-NAV-01). Standalone Notes are not part of the iPhone app (Todo-first
+/// desktop spec §8: Notes and Mail are optional desktop modules only); the case stays for the shared code and is shown
+/// only where the app has Notes on (never on iOS). Notes data is kept and synced, just not shown.
 enum Tab: String, CaseIterable, Identifiable {
     case myDay = "myday", planned = "planned", lists = "lists", notes = "notes"
     var id: String { rawValue }
@@ -24,7 +26,8 @@ enum Tab: String, CaseIterable, Identifiable {
     }
 }
 
-/// Modules beyond To-do and Notes, reached from the module switcher in every tab's toolbar.
+/// Modules beyond To-do, reached from the module switcher in every tab's toolbar. Mail is a desktop module: not shown
+/// on the iPhone.
 enum PhoneModule: String, Identifiable, CaseIterable {
     case mail = "Mail", calendar = "Calendar", contacts = "Contacts"
     var id: String { rawValue }
@@ -57,10 +60,13 @@ struct PhoneRoot: View {
         self.select = select
     }
 
+    var tabs: [Tab] { Tab.allCases.filter { $0 != .notes || model.notesOn } }
+    var modules: [PhoneModule] { PhoneModule.allCases.filter { $0 != .mail || model.mailOn } }
+
     var body: some View {
         let p = model.palette
         TabView(selection: $tab) {
-            ForEach(Tab.allCases) { t in
+            ForEach(tabs) { t in
                 NavigationStack {
                     screen(t)
                         .background(WorkspaceBackground(enabled: model.showBackground && t != .notes))
@@ -79,6 +85,7 @@ struct PhoneRoot: View {
         .preferredColorScheme(model.theme.colorScheme)
         .onAppear {
             model.systemIsDark = scheme == .dark
+            if !tabs.contains(tab) { tab = .myDay }
             applySelection()
         }
         .onChange(of: scheme) { _, s in model.systemIsDark = s == .dark }
@@ -120,8 +127,8 @@ struct PhoneRoot: View {
     @ToolbarContentBuilder var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Menu {
-                Button { module = nil } label: { Label("To-do and Notes", systemImage: "checklist") }
-                ForEach(PhoneModule.allCases) { m in Button { module = m } label: { Label(m.rawValue, systemImage: m.symbol) } }
+                Button { module = nil } label: { Label(model.notesOn ? "To-do and Notes" : "To-do", systemImage: "checklist") }
+                ForEach(modules) { m in Button { module = m } label: { Label(m.rawValue, systemImage: m.symbol) } }
             } label: {
                 HStack(spacing: 6) {
                     BrandImages.logo.resizable().frame(width: 24, height: 24)
@@ -129,7 +136,7 @@ struct PhoneRoot: View {
                 }
             }
             .accessibilityLabel("Switch module")
-            .accessibilityHint("Mail, Calendar, Contacts")
+            .accessibilityHint(modules.map(\.rawValue).joined(separator: ", "))
             .accessibilityIdentifier("module-switcher")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -158,7 +165,7 @@ struct PhoneRoot: View {
     func open(_ hit: SearchHit) {
         switch hit.kind {
         case .task: tab = .lists; openTask = hit.objectId
-        case .note: tab = .notes; openNote = hit.objectId
+        case .note: if model.notesOn { tab = .notes; openNote = hit.objectId }
         case .event: module = .calendar; model.route = .event(hit.objectId)
         default: break
         }
@@ -168,7 +175,10 @@ struct PhoneRoot: View {
         guard let r else { return }
         switch r {
         case .task(let id): openTask = id; model.route = nil
-        case .note(let id): tab = .notes; openNote = id; model.route = nil
+        case .note(let id):
+            // A link or notification to a note never opens it where Notes are not shown (LIFE-02).
+            model.route = nil
+            if model.notesOn { tab = .notes; openNote = id }
         case .event: if module != .calendar && !(tab == .planned && plannedMode == 1) { module = .calendar }
         }
     }
@@ -177,12 +187,12 @@ struct PhoneRoot: View {
     func applySelection() {
         guard let select else { return }
         if select == "calendar" { tab = .planned; plannedMode = 1 }
-        else if let m = PhoneModule.allCases.first(where: { $0.rawValue.lowercased() == select }) { module = m }
+        else if let m = modules.first(where: { $0.rawValue.lowercased() == select }) { module = m }
         else if select == "settings" { showSettings = true }
         else if select == "plan" { showPlan = true }
         else if select == "search" { showSearch = true }
         else if let t = model.tasks.first(where: { $0.title == select }) { openTask = t.id }
-        else if let n = model.notes.first(where: { $0.title == select }) { tab = .notes; openNote = n.id }
+        else if model.notesOn, let n = model.notes.first(where: { $0.title == select }) { tab = .notes; openNote = n.id }
     }
 }
 

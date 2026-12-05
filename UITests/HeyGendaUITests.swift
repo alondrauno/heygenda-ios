@@ -18,13 +18,16 @@ final class HeyGendaUITests: XCTestCase {
 
     // MARK: - Functional
 
-    func testFourTabsAndModuleSwitcher() {
+    // Todo-first (desktop optional modules spec §8, T23): the iPhone app has no standalone Notes or Mail and no Features
+    // page; task notes are part of To-do.
+    func testTodoTabsAndModuleSwitcherWithoutNotesOrMail() {
         let app = launch()
-        for title in ["My Day", "Planned", "Lists", "Notes"] { XCTAssertTrue(app.tabBars.buttons[title].exists, title) }
+        for title in ["My Day", "Planned", "Lists"] { XCTAssertTrue(app.tabBars.buttons[title].exists, title) }
+        XCTAssertFalse(app.tabBars.buttons["Notes"].exists)
         XCTAssertTrue(app.staticTexts["Send the workshop agenda"].waitForExistence(timeout: 5))
         app.buttons["module-switcher"].tap()
-        XCTAssertTrue(app.buttons["Mail"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.buttons["Calendar"].exists)
+        XCTAssertTrue(app.buttons["Calendar"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Mail"].exists)
         XCTAssertTrue(app.buttons["Contacts"].exists)
         app.buttons["Contacts"].tap()
         XCTAssertTrue(app.staticTexts["Maya Chen"].waitForExistence(timeout: 5))
@@ -50,16 +53,26 @@ final class HeyGendaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["#Focus"].exists)
     }
 
-    func testNotesEditorLoadsRichNote() {
-        let app = launch(select: "Weekend in Lyon")
-        let editor = app.webViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 10))
-        XCTAssertTrue(editor.staticTexts["Bouchon dinner"].waitForExistence(timeout: 10), "table content rendered by the shared editor")
+    func testANoteIsNeverOpenedOrFound() {
+        // "Weekend in Lyon" is a note of the fixtures: neither opening it by name nor searching shows it.
+        let opened = launch(select: "Weekend in Lyon")
+        XCTAssertTrue(opened.staticTexts["Send the workshop agenda"].waitForExistence(timeout: 5))
+        XCTAssertFalse(opened.webViews.firstMatch.exists)
+        opened.terminate()
+        let search = launch(select: "search", extra: ["HEYGENDA_QUERY": "lyon"])
+        XCTAssertTrue(search.staticTexts["Search tasks, events and #tags."].waitForExistence(timeout: 5) || search.staticTexts["No matches for “lyon”"].waitForExistence(timeout: 5))
+        XCTAssertFalse(search.staticTexts["Weekend in Lyon"].exists)
     }
 
-    func testSearchFindsTasksAndNotes() {
-        let app = launch(select: "search", extra: ["HEYGENDA_QUERY": "lyon"])
-        XCTAssertTrue(app.staticTexts["Weekend in Lyon"].waitForExistence(timeout: 5))
+    func testSearchFindsTasks() {
+        let app = launch(select: "search", extra: ["HEYGENDA_QUERY": "workshop"])
+        XCTAssertTrue(app.staticTexts["Send the workshop agenda"].waitForExistence(timeout: 5))
+    }
+
+    func testSettingsHasNoFeaturesPage() {
+        let app = launch(select: "settings")
+        XCTAssertTrue(app.buttons["Account & Cloud"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Features"].exists)
     }
 
     func testSettingsOffersPasswordlessSignIn() {
@@ -85,8 +98,7 @@ final class HeyGendaUITests: XCTestCase {
         let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"]
         let shots: [(String, String?, String?)] = [
             ("my-day", "myday", nil), ("planned", "planned", nil), ("calendar", "planned", "calendar"), ("lists", "lists", nil),
-            ("task-detail-attachment-tags", nil, "Send the workshop agenda"), ("notes-list", "notes", nil),
-            ("notes-editor-table-picture", nil, "Weekend in Lyon"), ("contacts", nil, "contacts"), ("mail", nil, "mail"),
+            ("task-detail-attachment-tags", nil, "Send the workshop agenda"), ("contacts", nil, "contacts"),
             ("search", nil, "search"), ("settings", nil, "settings"), ("plan-for-me", nil, "plan"),
         ]
         for theme in ["light", "dark"] {
