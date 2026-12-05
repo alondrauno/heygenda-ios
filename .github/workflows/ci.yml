@@ -35,7 +35,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Swift Testing (macOS host)
         working-directory: HeyGendaKit
-        run: swift test 2>&1 | tee /tmp/kit-tests.log
+        run: |
+          set -o pipefail  # without it the step reports tee's status and a failing test passes
+          swift test 2>&1 | tee /tmp/kit-tests.log
       - name: Kit on the iOS Simulator
         working-directory: HeyGendaKit
         run: |
