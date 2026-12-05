@@ -83,6 +83,13 @@
       "reason": "bundle id prefix registered with Apple; deep-link scheme carried by scheduled notifications",
       "compatibility": "a new bundle id is a different app; notifications scheduled by an existing install",
       "removal": "never for registered apps"
+    },
+    {
+      "path": "HeyGendaKit/Sources/HeyGendaKit/Store/Store.swift",
+      "match": "alondra1\\.sqlite",
+      "reason": "local database file name of the Apple apps",
+      "compatibility": "data of existing installs",
+      "removal": "a data migration in the app"
     }
   ]
 }
