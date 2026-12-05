@@ -4,9 +4,10 @@
 
 [![ci](https://github.com/alondrauno/heygenda-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/heygenda-ios/actions/workflows/ci.yml)
 
-Native iPhone client of Hey Genda with the layout of the Android app: My Day, Planned (list and calendar), Lists and
-Notes tabs, a module switcher for Mail, Calendar and Contacts, Search, Tags, Settings and Plan for me; local first with
-optional Cloud Sync. **Development and test version only**: no production deployment, no App Store or TestFlight.
+Native iPhone client of Hey Genda, a personal to-do app, with the layout of the Android app: My Day, Planned (list and
+calendar) and Lists tabs, a module switcher for Calendar and Contacts, Search, Tags, Settings and Plan for me; local first
+with optional Cloud Sync. Standalone Notes and Mail are optional modules of the desktop apps only and are not shown here
+(notes from other devices are kept and synced, not shown). **Development and test version only**: no production deployment, no App Store or TestFlight.
 
 Screenshots: [docs/screenshots/iphone/INDEX.md](docs/screenshots/iphone/INDEX.md) (generated from the running app by
 the UI tests in CI).
