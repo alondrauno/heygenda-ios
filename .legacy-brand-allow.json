@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "path": "*",
+      "match": "alondrauno",
+      "reason": "GitHub organisation kept (D-021)",
+      "compatibility": "repository and release URLs",
+      "removal": "owner renames the organisation"
+    },
+    {
+      "path": "*",
+      "match": "alondra://(task/?)?|\"alondra\"|\\balondra(?=:// links)",
+      "reason": "note-link scheme stored inside note documents (alondra://task/<id>) and the editor's allowed link protocols",
+      "compatibility": "every note written by any client before and after the rename",
+      "removal": "never (data format); a new scheme would be added alongside"
+    },
+    {
+      "path": "*",
+      "match": "(assets|editor)\\.alondra1\\.invalid",
+      "reason": "placeholder hosts the notes editor maps to local files; stored in note documents",
+      "compatibility": "notes with pictures written before the rename",
+      "removal": "never (data format)"
+    },
+    {
+      "path": "*",
+      "match": "alondra1\\.discovery/v[12]",
+      "reason": "signed discovery schema id",
+      "compatibility": "installed clients compare it exactly",
+      "removal": "a new schema version adopted by every supported client"
+    },
+    {
+      "path": "*",
+      "match": "alondra1-api",
+      "reason": "discovery endpoint service name checked by installed clients",
+      "compatibility": "signed discovery manifests",
+      "removal": "discovery schema v2"
+    },
+    {
+      "path": "*",
+      "match": "alondra1-todo",
+      "reason": "task export document format",
+      "compatibility": "files users saved must stay importable",
+      "removal": "a new format version"
+    },
+    {
+      "path": "*",
+      "match": "alondra1\\\\?\\.dev",
+      "reason": "live DEV zone until heygenda.dev is delegated (MANUAL_ACTIONS MA-2); clients accept both zones",
+      "compatibility": "current DNS and discovery",
+      "removal": "Dev cutover to heygenda.dev"
+    },
+    {
+      "path": "*",
+      "match": "com\\.alondra1\\.(mac|ios|links)[A-Za-z0-9_.]*",
+      "reason": "bundle identifiers, keychain service and background task ids registered with Apple and in Entra/Google redirect URIs",
+      "compatibility": "a new bundle id is a different app without its keychain items and data container",
+      "removal": "never for registered apps"
+    },
+    {
+      "path": "*",
+      "match": "alondra-(editor|asset)",
+      "reason": "private WebKit URL schemes of the notes editor (internal)",
+      "compatibility": "none outside the app",
+      "removal": "optional; kept to avoid churn"
+    },
+    {
+      "path": "*",
+      "match": "alondra1://|\\\"alondra1\\\"|<string>alondra1</string>|\\balondra1(?=://)",
+      "reason": "deep-link scheme carried by scheduled notifications",
+      "compatibility": "notifications scheduled by an existing install",
+      "removal": "never for installed apps"
+    },
+    {
+      "path": "App/HeyGendaApp.swift",
+      "match": "appendingPathComponent[(]\"Alondra1\"[)]",
+      "reason": "local data folder of the iPhone app",
+      "compatibility": "data of existing installs",
+      "removal": "a data migration in the app"
+    },
+    {
+      "path": "project.yml",
+      "match": "bundleIdPrefix: com\\.alondra1|\\[alondra1, heygenda\\]",
+      "reason": "bundle id prefix registered with Apple; deep-link scheme carried by scheduled notifications",
+      "compatibility": "a new bundle id is a different app; notifications scheduled by an existing install",
+      "removal": "never for registered apps"
+    }
+  ]
+}

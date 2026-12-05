@@ -1,5 +1,5 @@
-import Alondra1Kit
-import Alondra1UI
+import HeyGendaKit
+import HeyGendaUI
 import SwiftUI
 
 /// The four tabs of the Android app: My Day, Planned, Lists, Notes (SHELL-NAV-01).
@@ -245,6 +245,6 @@ struct SearchSheet: View {
             .navigationTitle("Search")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-            .onAppear { if let q = ProcessInfo.processInfo.environment["ALONDRA1_QUERY"] { query = q } }
+            .onAppear { if let q = ProcessInfo.processInfo.environment["HEYGENDA_QUERY"] { query = q } }
     }
 }

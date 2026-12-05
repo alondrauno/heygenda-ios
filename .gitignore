@@ -40,5 +40,5 @@ AuthKey_*.p8
 .DS_Store
 .idea/
 .vscode/
-Alondra1.xcodeproj/
+HeyGenda.xcodeproj/
 App/Info.plist
