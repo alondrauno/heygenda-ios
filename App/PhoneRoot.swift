@@ -251,7 +251,7 @@ struct SearchSheet: View {
     let open: (SearchHit) -> Void
     var body: some View {
         SearchView(query: $query, open: open)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search tasks, notes, events")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search tasks and events")
             .navigationTitle("Search")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
