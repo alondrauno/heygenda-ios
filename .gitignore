@@ -42,3 +42,4 @@ AuthKey_*.p8
 .vscode/
 HeyGenda.xcodeproj/
 App/Info.plist
+__pycache__/
