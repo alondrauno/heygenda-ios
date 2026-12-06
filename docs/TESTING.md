@@ -5,7 +5,8 @@
 | HeyGendaKit unit tests (Swift Testing): contract fixtures, 32 discovery cases, rules, sync client rules, isolation, API client | `cd HeyGendaKit && swift test` | any Mac; CI `kit-tests` (macOS host) |
 | HeyGendaKit on the iOS Simulator | `xcodebuild test -scheme HeyGendaKit-Package -destination 'platform=iOS Simulator,name=iPhone 16 Pro'` (in `HeyGendaKit`) | CI `kit-tests` |
 | XCUITest, functional: four tabs and module switcher, quick add + complete + Undo, task detail (steps, file, tag), rich note in the shared editor, search, sign-in screen, Dynamic Type at Accessibility XL with Apple's accessibility audit | `xcodebuild test -project HeyGenda.xcodeproj -scheme HeyGenda -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -skip-testing:HeyGendaUITests/HeyGendaUITests/testScreenshots` | CI `build-and-test` |
-| XCUITest, screenshots (small and large iPhone, light and dark) | `scripts/screenshots.sh` | CI `screenshots` (push to main) |
+| XCUITest, screenshots (small and large iPhone, light and dark), compared with the reviewed baselines | `scripts/screenshots.sh`, `tools/visual_compare.py` | CI `screenshots` (every push and pull request) |
+| UI quality gate: design lint of HeyGendaKit (tokens, tags, contrast, no literals) and its negative fixtures | `python3 -I tools/design_lint.py`; `python3 -m unittest discover -s tools -p "test_*.py"` | CI `ui-gate` |
 | Two devices against the real backend devserver | see heygenda-macos [TESTING.md](https://github.com/alondrauno/heygenda-macos/blob/main/docs/TESTING.md#end-to-end-against-the-real-backend) | local; passed 2026-11-28 |
 
 The development Mac has no Xcode, so the iOS build, the simulator tests and the iPhone screenshots were run only in CI;
@@ -14,3 +15,12 @@ their results are in the Actions run of each commit (artifact `ios-dev-build` ho
 
 Not covered yet: cross-client sync with Android/Windows and with the DEV deployment (see DELIVERY-NOTES), device
 builds (no provisioning), mail (not available on Apple).
+
+## Visual baselines (AL1-SPEC-0014)
+
+`docs/screenshots/iphone` holds the reviewed baselines. CI regenerates the set on every push and pull request and fails
+when an image is missing, changes size or has more than 0.002 % changed pixels; the new set (`iphone-screenshots`) and
+the diffs (`iphone-visual-diff`) are uploaded. To change the baselines, download `iphone-screenshots` from the run of
+the change, look at every changed image at real size, and commit the set with the change, naming the changed images
+and the reason. CI no longer commits screenshots by itself. `design/`, `tools/` and the gate are the same as in
+heygenda-macos ([TESTING.md](https://github.com/alondrauno/heygenda-macos/blob/main/docs/TESTING.md#ui-quality-gate-al1-spec-0014)).

@@ -80,31 +80,48 @@ jobs:
             build/ui-tests.xcresult
           if-no-files-found: ignore
 
-  screenshots:
-    # Real screenshots from the running app (XCUITest on the simulator), committed to docs/screenshots/iphone.
-    needs: build-and-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
-    runs-on: macos-15
-    permissions:
-      contents: write
+  ui-gate:
+    # Design lint (AL1-SPEC-0014 §11.3) of the mirrored HeyGendaKit against the pinned design system, with the
+    # negative fixtures of the lint and of the visual comparison (same tools as heygenda-macos).
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Design lint
+        run: python3 -I tools/design_lint.py
+      - name: Gate self-tests (negative fixtures)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pillow==11.3.0
+          "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tools -p "test_*.py" -v
+
+  screenshots:
+    # Real screenshots from the running app (XCUITest on the simulator, small and large iPhone, both themes) compared
+    # with the reviewed baselines in docs/screenshots/iphone (AL1-SPEC-0014 §11.4). A difference fails; the new set
+    # and the diffs are uploaded for review. Baselines change only by committing a reviewed set from this artifact.
+    needs: build-and-test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the reviewed baselines
+        run: cp -R docs/screenshots/iphone "$RUNNER_TEMP/baseline"
       - name: Generate
         run: |
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           scripts/screenshots.sh
-      - name: Commit if changed
+      - name: Compare with the baselines
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots/iphone
-          if git diff --cached --quiet; then echo "No screenshot changes"; exit 0; fi
-          git commit -m "Screenshots: regenerate iPhone set from ${GITHUB_SHA::7} [skip ci]"
-          git push origin HEAD:main
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pillow==11.3.0
+          "$RUNNER_TEMP/venv/bin/python" tools/visual_compare.py "$RUNNER_TEMP/baseline" docs/screenshots/iphone "$RUNNER_TEMP/diff"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: iphone-screenshots
           path: docs/screenshots/iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-visual-diff
+          path: ${{ runner.temp }}/diff
+          if-no-files-found: ignore
 
   docs-links:
     runs-on: ubuntu-latest
