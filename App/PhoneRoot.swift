@@ -133,6 +133,7 @@ struct PhoneRoot: View {
             .accessibilityLabel("Switch module")
             .accessibilityHint(modules.map(\.rawValue).joined(separator: ", "))
             .accessibilityIdentifier("module-switcher")
+            .accessibilityShowsLargeContentViewer() // bar items do not grow with Dynamic Type (HIG)
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button { showPlan = true } label: { Image(systemName: "sparkles") }.accessibilityLabel("Plan for me")
