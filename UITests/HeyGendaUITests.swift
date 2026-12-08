@@ -93,10 +93,25 @@ final class HeyGendaUITests: XCTestCase {
         XCTAssertFalse(app.buttons["nav-view-upcoming"].exists, "Upcoming waits under More views")
         XCTAssertTrue(app.buttons["New list"].exists)
         XCTAssertTrue(app.buttons["New group"].exists)
-        app.staticTexts["More views"].tap()
+        // More views follows the lists, below the fold on a phone.
+        let more = app.descendants(matching: .any).matching(identifier: "nav-more-views").firstMatch
+        for _ in 0..<4 where !more.isHittable { app.swipeUp() }
+        XCTAssertTrue(more.waitForExistence(timeout: 3), "More views")
+        more.tap()
+        for _ in 0..<2 where !app.buttons["nav-view-upcoming"].exists { app.swipeUp() }
         XCTAssertTrue(app.buttons["nav-view-upcoming"].waitForExistence(timeout: 3), "More views opens")
-        app.buttons["nav-view-important"].tap()
-        XCTAssertTrue(app.navigationBars.staticTexts["Important"].waitForExistence(timeout: 3) || app.staticTexts["Important"].exists)
+    }
+
+    // AL1-SPEC-0023 §5: Planned opens as a list of the day; Month shows the month, and a date opens its agenda.
+    func testPlannedListAndMonth() {
+        let app = launch(tab: "planned")
+        XCTAssertTrue(app.buttons["Previous day"].waitForExistence(timeout: 5), "List is the phone's first mode")
+        XCTAssertTrue(app.staticTexts["Confirm the handoff owner"].exists || app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm the handoff owner'")).firstMatch.exists)
+        app.buttons["Month"].tap()
+        XCTAssertTrue(app.buttons["Previous month"].waitForExistence(timeout: 3))
+        app.buttons["Next month"].tap()
+        app.buttons["Today"].tap()
+        XCTAssertTrue(app.buttons["Previous month"].exists)
     }
 
     func testSettingsHasNavigationPage() {

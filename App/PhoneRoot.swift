@@ -51,7 +51,6 @@ struct PhoneRoot: View {
     @State private var showPlan = false
     @State private var openTask: String?
     @State private var openNote: String?
-    @State private var plannedMode = 0
     let select: String?
 
     init(contacts: ContactsSource, initialTab: Tab, select: String?) {
@@ -110,13 +109,8 @@ struct PhoneRoot: View {
         case .myDay:
             TaskListView(source: .view(.myDay), selection: $openTask, compact: true)
         case .planned:
-            VStack(spacing: 0) {
-                Picker("View", selection: $plannedMode) { Text("List").tag(0); Text("Calendar").tag(1) }
-                    .pickerStyle(.segmented).padding(.horizontal, Space.screen).padding(.top, Space.s)
-                    .accessibilityIdentifier("planned-mode")
-                if plannedMode == 0 { TaskListView(source: .view(.planned), selection: $openTask, compact: true) }
-                else { CalendarView(compact: true) { id in openTask = id } }
-            }
+            // Planned: Month and List (agenda) of the dated tasks (AL1-SPEC-0023 §5); events stay in the Calendar module.
+            PlannedView(compact: true) { id in openTask = id }
         case .lists:
             ListsTab(openTask: $openTask, plan: { showPlan = true })
         case .notes:
@@ -179,14 +173,14 @@ struct PhoneRoot: View {
             // A link or notification to a note never opens it where Notes are not shown (LIFE-02).
             model.route = nil
             if model.notesOn { tab = .notes; openNote = id }
-        case .event: if module != .calendar && !(tab == .planned && plannedMode == 1) { module = .calendar }
+        case .event: if module != .calendar { module = .calendar }
         }
     }
 
     /// UI tests open a screen directly: a task or note by title, a module, Settings, search or the calendar.
     func applySelection() {
         guard let select else { return }
-        if select == "calendar" { tab = .planned; plannedMode = 1 }
+        if select == "calendar" { tab = .planned; model.plannedMode = .month }
         else if let m = modules.first(where: { $0.rawValue.lowercased() == select }) { module = m }
         else if select == "settings" { showSettings = true }
         else if select == "plan" { showPlan = true }
