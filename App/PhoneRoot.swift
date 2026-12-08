@@ -125,7 +125,8 @@ struct PhoneRoot: View {
                 ForEach(modules) { m in Button { module = m } label: { Label(m.rawValue, systemImage: m.symbol) } }
             } label: {
                 HStack(spacing: 6) {
-                    BrandImages.logo.resizable().frame(width: 24, height: 24)
+                    // Compact toolbar: the two-tone wordmark only (D-029); the bird is the app icon and the welcome.
+                    Wordmark(size: 17)
                     Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                 }
             }

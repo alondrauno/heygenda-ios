@@ -140,13 +140,16 @@ final class HeyGendaUITests: XCTestCase {
             ("my-day", "myday", nil), ("planned", "planned", nil), ("calendar", "planned", "calendar"), ("lists", "lists", nil),
             ("task-detail-attachment-tags", nil, "Send the workshop agenda"), ("contacts", nil, "contacts"),
             ("search", nil, "search"), ("settings", nil, "settings"), ("plan-for-me", nil, "plan"),
+            ("welcome", nil, nil), // first run: the bird on the welcome (AL1-SPEC-0026 BRAND-09)
         ]
         for theme in ["light", "dark"] {
             for (name, tab, select) in shots {
                 let target = dir.map { URL(fileURLWithPath: $0).appendingPathComponent(theme).appendingPathComponent("\(device)-\(name).png") }
                 // A retry after a simulator flake continues where the previous attempt stopped.
                 if let target, FileManager.default.fileExists(atPath: target.path) { continue }
-                let app = launch(theme: theme, tab: tab, select: select, extra: ["HEYGENDA_QUERY": "pass"])
+                var extra = ["HEYGENDA_QUERY": "pass"]
+                if name == "welcome" { extra["HEYGENDA_ONBOARDING"] = "1" }
+                let app = launch(theme: theme, tab: tab, select: select, extra: extra)
                 _ = app.wait(for: .runningForeground, timeout: 5)
                 Thread.sleep(forTimeInterval: name.contains("editor") ? 5 : 2)
                 let png = XCUIScreen.main.screenshot().pngRepresentation
