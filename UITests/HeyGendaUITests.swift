@@ -85,6 +85,28 @@ final class HeyGendaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Email me a code"].exists)
     }
 
+    // AL1-SPEC-0024 §4: the Lists screen starts with My Day, Important and Planned, then My lists; the other views wait
+    // under More views (collapsed) and come back in Settings → Navigation.
+    func testListsScreenShowsThreeViewsFirstAndMoreViewsCollapsed() {
+        let app = launch(tab: "lists")
+        for key in ["myday", "important", "planned"] { XCTAssertTrue(app.buttons["nav-view-\(key)"].waitForExistence(timeout: 5), key) }
+        XCTAssertFalse(app.buttons["nav-view-upcoming"].exists, "Upcoming waits under More views")
+        XCTAssertTrue(app.buttons["New list"].exists)
+        XCTAssertTrue(app.buttons["New group"].exists)
+        app.staticTexts["More views"].tap()
+        XCTAssertTrue(app.buttons["nav-view-upcoming"].waitForExistence(timeout: 3), "More views opens")
+        app.buttons["nav-view-important"].tap()
+        XCTAssertTrue(app.navigationBars.staticTexts["Important"].waitForExistence(timeout: 3) || app.staticTexts["Important"].exists)
+    }
+
+    func testSettingsHasNavigationPage() {
+        let app = launch(select: "settings")
+        XCTAssertTrue(app.buttons["Navigation"].waitForExistence(timeout: 3))
+        app.buttons["Navigation"].tap()
+        XCTAssertTrue(app.switches["Show my lists above the views"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["nav-reset"].exists)
+    }
+
     func testAccessibilityLargeText() {
         let app = XCUIApplication()
         app.launchEnvironment["HEYGENDA_FIXTURES"] = "1"

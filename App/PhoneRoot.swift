@@ -118,7 +118,7 @@ struct PhoneRoot: View {
                 else { CalendarView(compact: true) { id in openTask = id } }
             }
         case .lists:
-            ListsTab(openTask: $openTask)
+            ListsTab(openTask: $openTask, plan: { showPlan = true })
         case .notes:
             NotesTab(openNote: $openNote)
         }
@@ -196,18 +196,30 @@ struct PhoneRoot: View {
     }
 }
 
-/// Lists tab: smart views and lists; a list opens its tasks (TODO-LIST-01…03).
+/// Lists tab (AL1-SPEC-0024 §4): the views, My lists and groups, Shared lists, Plan for me and More views; a view or
+/// list opens its tasks (TODO-LIST-01…03). Settings → Navigation and sign-in open as sheets.
 struct ListsTab: View {
     @Environment(AppModel.self) var model
     @Binding var openTask: String?
+    let plan: () -> Void
     @State private var source: TaskSource?
+    @State private var settingsPage: SettingsPage?
     var body: some View {
-        ListsManager { source = $0 }
+        TodoNavigation(selected: source, touch: true, open: { source = $0 }, plan: plan, settings: { settingsPage = $0 })
             .navigationTitle("Lists")
             .navigationDestination(item: $source) { s in
                 TaskListView(source: s, selection: $openTask, compact: true)
                     .background(WorkspaceBackground(enabled: model.showBackground))
                     .navigationBarTitleDisplayMode(.inline)
+            }
+            .sheet(item: $settingsPage) { page in
+                NavigationStack {
+                    SettingsPageView(page: page)
+                        .navigationTitle(page.rawValue)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { settingsPage = nil } } }
+                }
+                .environment(model).environment(\.palette, model.palette).preferredColorScheme(model.theme.colorScheme)
             }
     }
 }
