@@ -18,7 +18,7 @@ jobs:
     # HeyGendaKit is shared with heygenda-macos (canonical copy). The mirror here must be identical.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compare with heygenda-macos/HeyGendaKit (main)
         run: |
           git clone --depth 1 https://github.com/alondrauno/heygenda-macos.git /tmp/mac
@@ -32,7 +32,7 @@ jobs:
   kit-tests:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift Testing (macOS host)
         working-directory: HeyGendaKit
         run: |
@@ -47,7 +47,7 @@ jobs:
   build-and-test:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tools
         run: |
           xcodebuild -version
@@ -71,7 +71,7 @@ jobs:
         run: |
           app="$(find build/dd/Build/Products -name 'HeyGenda.app' -path '*iphonesimulator*' | head -1)"
           [ -n "$app" ] && ditto -c -k --keepParent "$app" build/HeyGenda-Dev-iOS-Simulator.zip || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-dev-build
@@ -85,7 +85,7 @@ jobs:
     # negative fixtures of the lint and of the visual comparison (same tools as heygenda-macos).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Design lint
         run: python3 -I tools/design_lint.py
       - name: Gate self-tests (negative fixtures)
@@ -100,7 +100,7 @@ jobs:
     needs: build-and-test
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Keep the reviewed baselines
         run: cp -R docs/screenshots/iphone "$RUNNER_TEMP/baseline"
       - name: Generate
@@ -111,12 +111,12 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pillow==11.3.0
           "$RUNNER_TEMP/venv/bin/python" tools/visual_compare.py "$RUNNER_TEMP/baseline" docs/screenshots/iphone "$RUNNER_TEMP/diff"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: iphone-screenshots
           path: docs/screenshots/iphone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: iphone-visual-diff
@@ -126,7 +126,7 @@ jobs:
   docs-links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check relative links in Markdown
         uses: lycheeverse/lychee-action@v2
         with:
@@ -140,7 +140,7 @@ jobs:
   secrets-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # gitleaks CLI (MIT), pinned and checksum-verified. The gitleaks GitHub Action needs a paid license for
