@@ -43,3 +43,6 @@ AuthKey_*.p8
 HeyGenda.xcodeproj/
 App/Info.plist
 __pycache__/
+
+# UI quality gate reports (local)
+.ui-quality/
