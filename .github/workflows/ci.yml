@@ -48,7 +48,8 @@ jobs:
         working-directory: HeyGendaKit
         run: |
           set -o pipefail
-          xcodebuild test -scheme HeyGendaKit-Package -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+          SIM="$(../scripts/ci-simulator.sh)"
+          xcodebuild test -scheme HeyGendaKit-Package -destination "platform=iOS Simulator,id=$SIM" \
             -resultBundlePath "$RUNNER_TEMP/kit-ios.xcresult" 2>&1 | tee "$RUNNER_TEMP/kit-ios.log" | xcbeautify --renderer github-actions
       - name: Report why the iOS kit tests failed (annotations, readable without the logs)
         if: failure()
@@ -71,13 +72,14 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project HeyGenda.xcodeproj -scheme HeyGenda \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO \
             2>&1 | xcbeautify --renderer github-actions
       - name: UI tests (functional)
         run: |
           set -o pipefail
+          SIM="$(scripts/ci-simulator.sh)"
           xcodebuild test-without-building -project HeyGenda.xcodeproj -scheme HeyGenda \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -derivedDataPath build/dd \
+            -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build/dd \
             -only-testing:HeyGendaUITests -skip-testing:HeyGendaUITests/HeyGendaUITests/testScreenshots \
             -resultBundlePath build/ui-tests.xcresult 2>&1 | xcbeautify --renderer github-actions
       - name: Simulator app artifact
