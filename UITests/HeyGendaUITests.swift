@@ -39,9 +39,10 @@ final class HeyGendaUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("Call the plumber\n")
-        XCTAssertTrue(app.staticTexts["Call the plumber"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Call the plumber"].waitForExistence(timeout: 10))
         app.buttons.matching(identifier: "Complete").firstMatch.tap()
-        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 3))
+        // Shared CI simulators can be slow; the toast itself stays for several seconds.
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 10), "Undo after completing")
         app.buttons["Undo"].tap()
     }
 
