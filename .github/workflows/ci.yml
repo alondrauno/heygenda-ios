@@ -2,7 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    # candidates/** : the screenshots and store-screenshots jobs commit the images CI generated back to that branch
+    # for review (AL1-SPEC-0014 §11.4: baselines change only by a reviewed commit of CI-generated images).
+    branches: [main, 'candidates/**']
   pull_request:
   workflow_dispatch:
 
@@ -38,11 +40,23 @@ jobs:
         run: |
           set -o pipefail  # without it the step reports tee's status and a failing test passes
           swift test 2>&1 | tee /tmp/kit-tests.log
+      - name: Say which host kit tests failed
+        if: failure()
+        run: |
+          grep -E "✘|error:|Fatal error|signal" /tmp/kit-tests.log | grep -v "skipped" | head -30 | sed 's/^/::error title=kit-macos::/' || true
       - name: Kit on the iOS Simulator
         working-directory: HeyGendaKit
         run: |
           set -o pipefail
-          xcodebuild test -scheme HeyGendaKit-Package -destination 'platform=iOS Simulator,name=iPhone 16 Pro' 2>&1 | xcbeautify --renderer github-actions
+          xcodebuild test -scheme HeyGendaKit-Package -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -resultBundlePath "$RUNNER_TEMP/kit-ios.xcresult" 2>&1 | tee "$RUNNER_TEMP/kit-ios.log" | xcbeautify --renderer github-actions
+      - name: Report why the iOS kit tests failed (annotations, readable without the logs)
+        if: failure()
+        run: |
+          grep -E "error:|Fatal error|crash|Crash|failed|Failing tests|Test session|Restarting|signal|Assertion|precondition" "$RUNNER_TEMP/kit-ios.log" \
+            | grep -v "^\s*$" | tail -40 | while IFS= read -r line; do echo "::error title=kit-ios::${line:0:400}"; done
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/kit-ios.xcresult" --compact 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); [print("::error title=kit-ios-failure::"+(f.get("testName","")+": "+f.get("failureText",""))[:400]) for f in d.get("testFailures",[])]; print("::notice title=kit-ios-summary::"+json.dumps({k:d.get(k) for k in ("result","totalTestCount","passedTests","failedTests","skippedTests")}))' || true
 
   build-and-test:
     runs-on: macos-15
@@ -94,6 +108,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tools -p "test_*.py" -v
 
   screenshots:
+    permissions:
+      contents: write
     # Real screenshots from the running app (XCUITest on the simulator, small and large iPhone, both themes) compared
     # with the reviewed baselines in docs/screenshots/iphone (AL1-SPEC-0014 §11.4). A difference fails; the new set
     # and the diffs are uploaded for review. Baselines change only by committing a reviewed set from this artifact.
@@ -108,9 +124,19 @@ jobs:
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           scripts/screenshots.sh
       - name: Compare with the baselines
+        if: ${{ !startsWith(github.ref, 'refs/heads/candidates/') }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pillow==11.3.0
           "$RUNNER_TEMP/venv/bin/python" tools/visual_compare.py "$RUNNER_TEMP/baseline" docs/screenshots/iphone "$RUNNER_TEMP/diff"
+      - name: Commit the candidates to this candidates branch (reviewed before they reach main)
+        if: startsWith(github.ref, 'refs/heads/candidates/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/iphone
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Visual candidates from CI run ${GITHUB_RUN_ID} (${GITHUB_SHA::7}) for review [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -122,6 +148,30 @@ jobs:
           name: iphone-visual-diff
           path: ${{ runner.temp }}/diff
           if-no-files-found: ignore
+
+  store-screenshots:
+    # App Store screenshots from the Release build (AL1-SPEC-0026 BRAND-16): only on candidates/** branches, committed
+    # back to the branch for review. Prepared only; nothing is uploaded.
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/heads/candidates/')
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate (Release, iPhone 16 Pro Max)
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          scripts/store-screenshots.sh
+      - name: Commit to this candidates branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/store/iphone
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Store screenshot candidates from CI run ${GITHUB_RUN_ID} (${GITHUB_SHA::7}) for review [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
 
   docs-links:
     runs-on: ubuntu-latest

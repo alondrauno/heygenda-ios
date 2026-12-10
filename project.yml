@@ -45,7 +45,7 @@ targets:
         BGTaskSchedulerPermittedIdentifiers: [com.alondra1.ios.dev.sync]
         CFBundleURLTypes:
           - CFBundleURLName: com.alondra1.links
-            CFBundleURLSchemes: [alondra1, heygenda]
+            CFBundleURLSchemes: [alondra1, heygenda, alondra1-dev]
         HeyGendaEnvironment: dev
     settings:
       base:

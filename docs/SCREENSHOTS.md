@@ -15,13 +15,14 @@ Real captures of the running app on the iOS Simulator, taken by the XCUITest `te
   shows the bird (AL1-SPEC-0026). Not applicable on iPhone: Notes and Mail (desktop modules), Magic Lists (not
   implemented on Apple); shared lists need a signed-in account.
 
-Regenerate with `scripts/screenshots.sh` (Xcode and XcodeGen needed). CI runs it on every push to `main` and commits
-changed images with a `[skip ci]` commit by `github-actions[bot]`. The landing repository (heygenda-www) is not modified.
+Regenerate with `scripts/screenshots.sh` (Xcode and XcodeGen needed). CI runs it on every push; on `candidates/**` branches it commits
+the new set back to the branch for review (see [TESTING.md](TESTING.md#visual-baselines-al1-spec-0014)), never to `main`. The landing repository (heygenda-www) is not modified.
 
 ## App Store screenshots (prepared, not submitted)
 
-No App Store or TestFlight release (D-024); nothing is uploaded. The `large-*` captures are 1320 × 2868 px, the
-iPhone 6.9" display size App Store Connect accepts, so a future listing takes them as they are from
-`docs/screenshots/iphone/{light,dark}/`: `large-my-day`, `large-planned`, `large-calendar`, `large-lists`,
-`large-task-detail-attachment-tags`, `large-welcome`, `large-settings`. Before a release: recapture from the release
-build without the DEV environment, review against spec §7.2 (no development-only UI) and let the owner submit.
+No App Store or TestFlight release (D-024); nothing is uploaded. The App Store set is captured from the **Release**
+build on iPhone 16 Pro Max without the DEV badge (`scripts/store-screenshots.sh`, CI job `store-screenshots`):
+1320 × 2868 px, the iPhone 6.9" size App Store Connect accepts, in `docs/store/iphone/{light,dark}/`
+(`store-my-day`, `store-planned`, `store-calendar`, `store-lists`, `store-task-detail-attachment-tags`,
+`store-welcome`, `store-settings`; list in [INDEX.md](store/iphone/INDEX.md)). Sample data only. The owner
+reviews them against spec §7.2 and submits; nothing is uploaded from here.

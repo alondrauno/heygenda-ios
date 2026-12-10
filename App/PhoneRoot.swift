@@ -89,6 +89,8 @@ struct PhoneRoot: View {
         }
         .onChange(of: scheme) { _, s in model.systemIsDark = s == .dark }
         .onChange(of: model.route) { _, r in route(r) }
+        .sharedInvites { model.settingsRequest = .account; showSettings = true }
+        .onChange(of: model.shared.openRequest) { _, id in if id != nil { module = nil; tab = .lists } }
         .sheet(item: $module) { m in moduleSheet(m).environment(model).environment(\.palette, p).preferredColorScheme(model.theme.colorScheme) }
         .sheet(isPresented: $showSearch) {
             NavigationStack { SearchSheet { hit in showSearch = false; open(hit) } }

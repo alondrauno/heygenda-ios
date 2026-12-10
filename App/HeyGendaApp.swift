@@ -53,6 +53,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     /// Deep links alondra1://task|note|event/{id} (SHELL-NAV-03).
     @MainActor static func open(_ url: URL) {
+        // Shared-list invitations (heygenda://shared/join#<code>, legacy schemes, the Web join link) are previewed by
+        // the app model, never joined by the link alone (AL1-SPEC-0010 §3.3).
+        if model?.openLink(url) == true { return }
         let id = url.lastPathComponent
         switch url.host {
         case "task": model?.route = .task(id)
@@ -101,7 +104,11 @@ struct HeyGendaApp: App {
         }
         .onChange(of: phase) { _, p in
             if p == .background { AppDelegate.scheduleRefresh() }
-            if p == .active { model.scheduleSync(delay: 0.3) }
+            if p == .active {
+                model.scheduleSync(delay: 0.3)
+                // Re-reads the space's file plan (T18) and retries a space that could not be reached (AL1-SPEC-0022 §13).
+                Task { await model.refreshAccount() }
+            }
         }
     }
 }
